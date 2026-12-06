@@ -227,6 +227,16 @@ func _setup_globals() -> void:
 		settings.wind_recover = clampf(float(opts.recover), 0.5, 3.0)
 	if opts.has("ripe"):
 		settings.ripe = clampf(float(opts.ripe), 0.0, 1.0)
+	if opts.has("sway"):
+		settings.sway_amount = clampf(float(opts.sway), 0.0, 1.0)
+	if opts.has("sway-speed"):
+		settings.sway_speed = clampf(float(opts["sway-speed"]), 0.2, 2.5)
+	if opts.has("sway-randomness"):
+		settings.sway_randomness = clampf(float(opts["sway-randomness"]), 0.0, 1.0)
+	if opts.has("color-variance"):
+		settings.color_variance = clampf(float(opts["color-variance"]), 0.0, 1.0)
+	if opts.has("wind-pause"):
+		settings.wind_pause = opts["wind-pause"] == "1"
 	RenderingServer.global_shader_parameter_set("g_ripe", settings.ripe)
 	RenderingServer.global_shader_parameter_set("g_out_srgb", 0.0 if forward_plus else 1.0)
 	RenderingServer.global_shader_parameter_set("g_cloud", Vector4(0.60, 0.62, 0.0, 0.0))
@@ -474,6 +484,11 @@ func _start_video_export(path: String, resolution: String, fps: int, duration: i
 		"--gear=" + str(settings.wind_gear),
 		"--recover=" + str(settings.wind_recover),
 		"--ripe=" + str(settings.ripe),
+		"--sway=" + str(settings.sway_amount),
+		"--sway-speed=" + str(settings.sway_speed),
+		"--sway-randomness=" + str(settings.sway_randomness),
+		"--color-variance=" + str(settings.color_variance),
+		"--wind-pause=" + ("1" if settings.wind_pause else "0"),
 		"--cam=" + ("tour" if rig.tour_enabled else rig.mode),
 		"--t=" + str(wind_time),
 	])
