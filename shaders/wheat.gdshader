@@ -9,6 +9,7 @@ uniform float bend_gain = 0.8;
 global uniform float g_sway_amount;
 global uniform float g_sway_speed;
 global uniform float g_sway_randomness;
+global uniform float g_color_variance;
 uniform sampler2D detail_tex : filter_linear_mipmap, repeat_enable;
 // 青麦与成熟两套配色，由全局 g_ripe 在两者之间过渡
 uniform vec3 col_ear_ripe : source_color = vec3(0.86, 0.70, 0.36);
@@ -100,7 +101,8 @@ void vertex() {
 	v_wpos = VERTEX;
 	v_wn = NORMAL;
 	v_col = COLOR;
-	v_info = vec4(g, theta, h, rnd);
+	// 将麦秆自身随机值与 MultiMesh 实例随机值合并，保证不同麦丛也有独立色差。
+	v_info = vec4(g, theta, h, fract(rnd + INSTANCE_CUSTOM.x));
 }
 
 void fragment() {
@@ -129,6 +131,10 @@ void fragment() {
 	if (part > 0.75) { col = c_ear; }
 	vec3 c_awn = mix(to_lin(col_awn), to_lin(col_awn_ripe), ripe);
 	col = mix(col, c_awn, awn);
+
+	// 低成本麦株色差：复用已有随机值，仅做 RGB 微偏移，不增加纹理采样。
+	float color_shift = (rnd * 2.0 - 1.0) * g_color_variance;
+	col *= vec3(1.0 + color_shift * 0.20, 1.0 + color_shift * 0.07, 1.0 - color_shift * 0.16);
 
 	// 近看麦穗：小穗的明暗纹理与边缘的麦芒光晕
 	float dist = length(v_wpos - CAMERA_POSITION_WORLD);
