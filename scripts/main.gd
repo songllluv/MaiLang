@@ -77,6 +77,9 @@ var settings := {
 	"wind": 1.5,
 	"wind_gear": 1.8,
 	"wind_recover": 2.0,
+	"sway_amount": 0.035,
+	"sway_speed": 1.0,
+	"sway_randomness": 0.75,
 	"sun_elev": 25.0,
 	"ripe": 0.05,
 	"wind_dir": 30.0,
@@ -533,6 +536,9 @@ func _apply_wind() -> void:
 	RenderingServer.global_shader_parameter_set("g_wind_dir", wind_dir)
 	RenderingServer.global_shader_parameter_set("g_wind_gear", float(settings.wind_gear))
 	RenderingServer.global_shader_parameter_set("g_wind_recover", float(settings.wind_recover))
+	RenderingServer.global_shader_parameter_set("g_sway_amount", float(settings.sway_amount))
+	RenderingServer.global_shader_parameter_set("g_sway_speed", float(settings.sway_speed))
+	RenderingServer.global_shader_parameter_set("g_sway_randomness", float(settings.sway_randomness))
 
 func _apply_sun() -> void:
 	var el := deg_to_rad(settings.sun_elev)
