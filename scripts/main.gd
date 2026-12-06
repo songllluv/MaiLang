@@ -443,9 +443,47 @@ func _build_ui() -> void:
 	ui.preset_selected.connect(func(i: int) -> void: apply_preset(i, true))
 	ui.camera_selected.connect(_select_camera)
 	ui.quit_requested.connect(func() -> void: get_tree().quit())
+	ui.video_export_requested.connect(_start_video_export)
 	rig.mode_changed.connect(func(_m: String) -> void: ui.sync(settings, "tour" if rig.tour_enabled else rig.mode))
 	if (capture_mode or opts.has("movie")) and opts.get("ui", "1") == "0":
 		ui.visible = false
+
+
+## 在独立 Godot 进程中使用 Movie Maker 离线渲染，避免录制过程拖慢当前交互场景。
+func _start_video_export(path: String, resolution: String, fps: int, duration: int) -> void:
+	if not path.to_lower().ends_with(".ogv"):
+		path += ".ogv"
+	var frames := fps * duration
+	var args := PackedStringArray([
+		"--path", ProjectSettings.globalize_path("res://"),
+		"--write-movie", path,
+		"--fixed-fps", str(fps),
+		"--resolution", resolution,
+		"--quit-after", str(frames),
+		"--",
+		"--movie",
+		"--size=" + resolution,
+		"--frames=" + str(fps),
+		"--ui=0",
+		"--quality=" + str(settings.preset),
+		"--range=" + str(settings.wheat_range),
+		"--shadow=" + ("1" if settings.shadow else "0"),
+		"--elev=" + str(settings.sun_elev),
+		"--wind=" + str(settings.wind_dir),
+		"--strength=" + str(settings.wind),
+		"--gear=" + str(settings.wind_gear),
+		"--recover=" + str(settings.wind_recover),
+		"--ripe=" + str(settings.ripe),
+		"--cam=" + ("tour" if rig.tour_enabled else rig.mode),
+		"--t=" + str(wind_time),
+	])
+	var pid := OS.create_process(OS.get_executable_path(), args)
+	if pid < 0:
+		ui.show_toast("无法启动视频渲染进程，请确认当前由 Godot 编辑器运行")
+		push_error("[MaiLang] 无法启动 Movie Maker 进程")
+		return
+	ui.show_toast("已启动离线渲染：%d 帧，%d FPS" % [frames, fps])
+	print("[MaiLang] Movie Maker PID=", pid, " output=", path, " resolution=", resolution, " fps=", fps, " frames=", frames)
 
 func _select_camera(m: String) -> void:
 	if m == "tour":
