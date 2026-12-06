@@ -204,9 +204,10 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 		_checks[key] = cb
 
 	# 渲染分辨率
-	var rr := _slider_row("渲染分辨率", "render_scale", 0.5, 1.0, 0.05, "pct")
+	var rr := _slider_row("渲染分辨率（FSR）", "render_scale", 0.5, 1.0, 0.05, "pct")
 	_scale_slider = rr.slider
 	_scale_value = rr.value
+	_scale_slider.tooltip_text = "Forward+ 使用 FSR 1.0；数值越低，内部渲染分辨率越低，GPU 负担通常越小"
 	vb.add_child(rr.row)
 
 	# 实体麦可见距离
@@ -253,7 +254,7 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	_rec_value = rc.value
 	_rec_slider.tooltip_text = "收窄麦子保持倒伏的时间窗：峰值位置不变，但更晚开始弯、更早完全立起，能及时响应下一波"
 	vb.add_child(rc.row)
-	var sa := _slider_row("自主摆幅", "sway_amount", 0.0, 0.12, 0.005, "rad")
+	var sa := _slider_row("自主摆幅", "sway_amount", 0.0, 0.4, 0.01, "rad")
 	_sway_amount_slider = sa.slider
 	_sway_amount_value = sa.value
 	_sway_amount_slider.tooltip_text = "每株麦子不依赖阵风的独立摆动幅度；0 为关闭"
@@ -413,7 +414,7 @@ func sync(settings: Dictionary, cam_mode: String) -> void:
 	_gear_value.text = "\u00d7%.2f" % float(settings.get("wind_gear", 1.8))
 	_rec_slider.value = float(settings.get("wind_recover", 2.0))
 	_rec_value.text = "\u00d7%.2f" % float(settings.get("wind_recover", 2.0))
-	_sway_amount_slider.value = float(settings.get("sway_amount", 0.035))
+	_sway_amount_slider.value = float(settings.get("sway_amount", 0.12))
 	_sway_amount_value.text = _fmt_value("rad", float(settings.get("sway_amount", 0.035)))
 	_sway_speed_slider.value = float(settings.get("sway_speed", 1.0))
 	_sway_speed_value.text = _fmt_value("gear", float(settings.get("sway_speed", 1.0)))
