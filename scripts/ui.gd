@@ -254,10 +254,10 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	_rec_value = rc.value
 	_rec_slider.tooltip_text = "收窄麦子保持倒伏的时间窗：峰值位置不变，但更晚开始弯、更早完全立起，能及时响应下一波"
 	vb.add_child(rc.row)
-	var sa := _slider_row("自主摆幅", "sway_amount", 0.0, 0.4, 0.01, "rad")
+	var sa := _slider_row("自主摆幅", "sway_amount", 0.0, 1.0, 0.01, "rad")
 	_sway_amount_slider = sa.slider
 	_sway_amount_value = sa.value
-	_sway_amount_slider.tooltip_text = "每株麦子不依赖阵风的独立摆动幅度；0 为关闭"
+	_sway_amount_slider.tooltip_text = "每株麦子不依赖阵风的独立摆动幅度；0 为关闭，1 rad 为约 57°"
 	vb.add_child(sa.row)
 	var ss := _slider_row("自主摆速", "sway_speed", 0.2, 2.5, 0.05, "gear")
 	_sway_speed_slider = ss.slider
@@ -414,8 +414,8 @@ func sync(settings: Dictionary, cam_mode: String) -> void:
 	_gear_value.text = "\u00d7%.2f" % float(settings.get("wind_gear", 1.8))
 	_rec_slider.value = float(settings.get("wind_recover", 2.0))
 	_rec_value.text = "\u00d7%.2f" % float(settings.get("wind_recover", 2.0))
-	_sway_amount_slider.value = float(settings.get("sway_amount", 0.12))
-	_sway_amount_value.text = _fmt_value("rad", float(settings.get("sway_amount", 0.035)))
+	_sway_amount_slider.value = float(settings.get("sway_amount", 0.3))
+	_sway_amount_value.text = _fmt_value("rad", float(settings.get("sway_amount", 0.3)))
 	_sway_speed_slider.value = float(settings.get("sway_speed", 1.0))
 	_sway_speed_value.text = _fmt_value("gear", float(settings.get("sway_speed", 1.0)))
 	_sway_randomness_slider.value = float(settings.get("sway_randomness", 0.75))
