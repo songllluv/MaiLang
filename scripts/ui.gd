@@ -381,47 +381,52 @@ func _build_video_export_dialog(parent: Control) -> void:
 	_video_dialog = AcceptDialog.new()
 	_video_dialog.title = "视频导出"
 	_video_dialog.dialog_text = "设置输出规格。导出会启动独立渲染进程，当前场景不会被录制过程占用。"
-	_video_dialog.min_size = Vector2i(460, 300)
+	_video_dialog.min_size = Vector2i(520, 270)
 	parent.add_child(_video_dialog)
 
 	var form := VBoxContainer.new()
-	form.add_theme_constant_override("separation", 12)
+	form.add_theme_constant_override("separation", 10)
 	_video_dialog.add_child(form)
 
-	var resolution_row := HBoxContainer.new()
-	form.add_child(resolution_row)
+	# 两列布局：分辨率与帧率并排，时长放在下一行。
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 8)
+	form.add_child(grid)
+
+	var resolution_field := VBoxContainer.new()
 	var resolution_label := Label.new()
 	resolution_label.text = "分辨率"
-	resolution_label.custom_minimum_size.x = 90
-	resolution_row.add_child(resolution_label)
+	resolution_field.add_child(resolution_label)
 	_video_resolution = OptionButton.new()
 	_video_resolution.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_video_resolution.add_item("640 × 360")
+	_video_resolution.add_item("854 × 480")
 	_video_resolution.add_item("1280 × 720")
 	_video_resolution.add_item("1600 × 900")
 	_video_resolution.add_item("1920 × 1080")
 	_video_resolution.select(2)
-	resolution_row.add_child(_video_resolution)
+	resolution_field.add_child(_video_resolution)
+	grid.add_child(resolution_field)
 
-	var fps_row := HBoxContainer.new()
-	form.add_child(fps_row)
+	var fps_field := VBoxContainer.new()
 	var fps_label := Label.new()
 	fps_label.text = "帧率"
-	fps_label.custom_minimum_size.x = 90
-	fps_row.add_child(fps_label)
+	fps_field.add_child(fps_label)
 	_video_fps = OptionButton.new()
 	_video_fps.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_video_fps.add_item("24 FPS")
 	_video_fps.add_item("30 FPS")
 	_video_fps.add_item("60 FPS")
 	_video_fps.select(1)
-	fps_row.add_child(_video_fps)
+	fps_field.add_child(_video_fps)
+	grid.add_child(fps_field)
 
-	var duration_row := HBoxContainer.new()
-	form.add_child(duration_row)
+	var duration_field := VBoxContainer.new()
 	var duration_label := Label.new()
 	duration_label.text = "时长"
-	duration_label.custom_minimum_size.x = 90
-	duration_row.add_child(duration_label)
+	duration_field.add_child(duration_label)
 	_video_duration = SpinBox.new()
 	_video_duration.min_value = 1
 	_video_duration.max_value = 300
@@ -429,14 +434,15 @@ func _build_video_export_dialog(parent: Control) -> void:
 	_video_duration.value = 10
 	_video_duration.suffix = " 秒"
 	_video_duration.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	duration_row.add_child(_video_duration)
+	duration_field.add_child(_video_duration)
+	grid.add_child(duration_field)
 
-	var note := Label.new()
-	note.text = "输出为 OGV。逐帧固定时间步长渲染；耗时取决于 GPU 性能。建议先用 720p 测试。"
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 13)
-	note.add_theme_color_override("font_color", Color(0.65, 0.65, 0.62))
-	form.add_child(note)
+	var hint := Label.new()
+	hint.text = "低配电脑建议先选 640×360 或 854×480、24 FPS。分辨率越高，导出耗时越长。"
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 13)
+	hint.add_theme_color_override("font_color", Color(0.65, 0.65, 0.62))
+	form.add_child(hint)
 
 	_video_file_dialog = FileDialog.new()
 	_video_file_dialog.title = "保存导出视频"
