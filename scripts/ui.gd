@@ -5,6 +5,7 @@ signal setting_changed(key: String, value: Variant)
 signal preset_selected(index: int)
 signal camera_selected(mode: String)
 signal quit_requested
+signal video_export_requested(path: String, resolution: String, fps: int, duration: int)
 
 const Dial = preload("res://scripts/dial.gd")
 
@@ -60,6 +61,12 @@ var _range_value: Label
 var _pause_check: CheckBox
 var _cruise_check: CheckBox
 var _quit_btn: Button
+var _video_dialog: AcceptDialog
+var _video_file_dialog: FileDialog
+var _video_resolution: OptionButton
+var _video_fps: OptionButton
+var _video_duration: SpinBox
+var _video_export_settings: Dictionary = {}
 var _toast_t := 0.0
 var _hint_t := 0.0
 var _syncing := false
@@ -332,6 +339,15 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	foot.add_theme_color_override("font_color", Color(0.62, 0.62, 0.60))
 	vb.add_child(foot)
 
+	# 视频导出入口：放在设置面板底部，实际录制由独立 Godot Movie Maker 进程完成。
+	var export_btn := Button.new()
+	export_btn.text = "视频导出…"
+	export_btn.custom_minimum_size.y = 38
+	export_btn.focus_mode = Control.FOCUS_NONE
+	export_btn.pressed.connect(_open_video_export)
+	vb.add_child(export_btn)
+	_build_video_export_dialog(root)
+
 	# 隐藏界面后的提示
 	hint = Label.new()
 	hint.text = "按 H 打开设置"
@@ -359,6 +375,99 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	root.add_child(toast)
 
 	sync(settings, "")
+
+
+func _build_video_export_dialog(parent: Control) -> void:
+	_video_dialog = AcceptDialog.new()
+	_video_dialog.title = "视频导出"
+	_video_dialog.dialog_text = "设置输出规格。导出会启动独立渲染进程，当前场景不会被录制过程占用。"
+	_video_dialog.min_size = Vector2i(460, 300)
+	parent.add_child(_video_dialog)
+
+	var form := VBoxContainer.new()
+	form.add_theme_constant_override("separation", 12)
+	_video_dialog.add_child(form)
+
+	var resolution_row := HBoxContainer.new()
+	form.add_child(resolution_row)
+	var resolution_label := Label.new()
+	resolution_label.text = "分辨率"
+	resolution_label.custom_minimum_size.x = 90
+	resolution_row.add_child(resolution_label)
+	_video_resolution = OptionButton.new()
+	_video_resolution.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_video_resolution.add_item("1280 × 720")
+	_video_resolution.add_item("1920 × 1080")
+	_video_resolution.add_item("2560 × 1440")
+	_video_resolution.select(1)
+	resolution_row.add_child(_video_resolution)
+
+	var fps_row := HBoxContainer.new()
+	form.add_child(fps_row)
+	var fps_label := Label.new()
+	fps_label.text = "帧率"
+	fps_label.custom_minimum_size.x = 90
+	fps_row.add_child(fps_label)
+	_video_fps = OptionButton.new()
+	_video_fps.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_video_fps.add_item("24 FPS")
+	_video_fps.add_item("30 FPS")
+	_video_fps.add_item("60 FPS")
+	_video_fps.select(1)
+	fps_row.add_child(_video_fps)
+
+	var duration_row := HBoxContainer.new()
+	form.add_child(duration_row)
+	var duration_label := Label.new()
+	duration_label.text = "时长"
+	duration_label.custom_minimum_size.x = 90
+	duration_row.add_child(duration_label)
+	_video_duration = SpinBox.new()
+	_video_duration.min_value = 1
+	_video_duration.max_value = 300
+	_video_duration.step = 1
+	_video_duration.value = 10
+	_video_duration.suffix = " 秒"
+	_video_duration.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	duration_row.add_child(_video_duration)
+
+	var note := Label.new()
+	note.text = "输出为 OGV。逐帧固定时间步长渲染；耗时取决于 GPU 性能。建议先用 720p 测试。"
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 13)
+	note.add_theme_color_override("font_color", Color(0.65, 0.65, 0.62))
+	form.add_child(note)
+
+	_video_file_dialog = FileDialog.new()
+	_video_file_dialog.title = "保存导出视频"
+	_video_file_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	_video_file_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	_video_file_dialog.add_filter("*.ogv", "OGV 视频")
+	_video_file_dialog.current_file = "MaiLang.ogv"
+	parent.add_child(_video_file_dialog)
+	_video_dialog.confirmed.connect(_choose_video_output)
+	_video_file_dialog.file_selected.connect(_on_video_output_selected)
+
+func _open_video_export() -> void:
+	_video_dialog.popup_centered()
+
+func _choose_video_output() -> void:
+	var resolution := ["1280x720", "1920x1080", "2560x1440"][_video_resolution.selected]
+	var fps := [24, 30, 60][_video_fps.selected]
+	_video_export_settings = {
+		"resolution": resolution,
+		"fps": fps,
+		"duration": int(_video_duration.value),
+	}
+	_video_file_dialog.popup_centered_ratio(0.72)
+
+func _on_video_output_selected(path: String) -> void:
+	video_export_requested.emit(
+		path,
+		str(_video_export_settings.resolution),
+		int(_video_export_settings.fps),
+		int(_video_export_settings.duration)
+	)
 
 func _section(text: String) -> Label:
 	var l := Label.new()
