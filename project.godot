@@ -61,6 +61,10 @@ g_sway_randomness={
 "type": "float",
 "value": 0.75
 }
+g_color_variance={
+"type": "float",
+"value": 0.35
+}
 g_sun_dir={
 "type": "vec3",
 "value": Vector3(0.58, 0.42, 0.7)
