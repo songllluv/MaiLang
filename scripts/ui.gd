@@ -44,6 +44,8 @@ var _sway_speed_slider: HSlider
 var _sway_speed_value: Label
 var _sway_randomness_slider: HSlider
 var _sway_randomness_value: Label
+var _color_variance_slider: HSlider
+var _color_variance_value: Label
 var _gain_slider: HSlider
 var _gain_value: Label
 var _sun_slider: HSlider
@@ -269,6 +271,11 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	_sway_randomness_value = sv.value
 	_sway_randomness_slider.tooltip_text = "控制不同麦株之间的速度、幅度和摆动方向差异"
 	vb.add_child(sv.row)
+	var cv := _slider_row("颜色方差", "color_variance", 0.0, 1.0, 0.01, "pct")
+	_color_variance_slider = cv.slider
+	_color_variance_value = cv.value
+	_color_variance_slider.tooltip_text = "控制不同麦株的色调差异；0 为统一麦色，数值越高深浅与青黄差异越明显"
+	vb.add_child(cv.row)
 	var gn := _slider_row("脚下刷刷声（只管响度）", "rustle_gain", 0.0, 1.5, 0.05, "gear")
 	_gain_slider = gn.slider
 	_gain_value = gn.value
@@ -420,6 +427,8 @@ func sync(settings: Dictionary, cam_mode: String) -> void:
 	_sway_speed_value.text = _fmt_value("gear", float(settings.get("sway_speed", 1.0)))
 	_sway_randomness_slider.value = float(settings.get("sway_randomness", 0.75))
 	_sway_randomness_value.text = _fmt_value("pct", float(settings.get("sway_randomness", 0.75)))
+	_color_variance_slider.value = float(settings.get("color_variance", 0.35))
+	_color_variance_value.text = _fmt_value("pct", float(settings.get("color_variance", 0.35)))
 	_gain_slider.value = float(settings.get("rustle_gain", 1.0))
 	_gain_value.text = "\u00d7%.2f" % float(settings.get("rustle_gain", 1.0))
 	_sun_slider.value = settings.sun_elev
