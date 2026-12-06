@@ -134,9 +134,17 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	panel.add_theme_stylebox_override("panel", _style(Color(0.05, 0.06, 0.08, 0.80), 14, Color(1.0, 0.85, 0.5, 0.28), 1, 20, 16))
 	row.add_child(panel)
 
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	scroll.custom_minimum_size.y = minf(760.0, root.get_viewport_rect().size.y * 0.78)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 9)
-	panel.add_child(vb)
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(vb)
 
 	# 标题
 	var head := HBoxContainer.new()
@@ -169,6 +177,14 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	_quit_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 	_quit_btn.pressed.connect(func() -> void: quit_requested.emit())
 	head.add_child(_quit_btn)
+
+	# 导出入口固定在面板顶部，避免被长设置列表挤出屏幕。
+	var export_btn := Button.new()
+	export_btn.text = "视频导出…"
+	export_btn.custom_minimum_size.y = 36
+	export_btn.focus_mode = Control.FOCUS_NONE
+	export_btn.pressed.connect(_open_video_export)
+	vb.add_child(export_btn)
 
 	# 画质预设
 	vb.add_child(_section("画质预设"))
@@ -339,13 +355,7 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	foot.add_theme_color_override("font_color", Color(0.62, 0.62, 0.60))
 	vb.add_child(foot)
 
-	# 视频导出入口：放在设置面板底部，实际录制由独立 Godot Movie Maker 进程完成。
-	var export_btn := Button.new()
-	export_btn.text = "视频导出…"
-	export_btn.custom_minimum_size.y = 38
-	export_btn.focus_mode = Control.FOCUS_NONE
-	export_btn.pressed.connect(_open_video_export)
-	vb.add_child(export_btn)
+	# 视频导出由独立 Godot Movie Maker 进程完成。
 	_build_video_export_dialog(root)
 
 	# 隐藏界面后的提示
