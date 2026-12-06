@@ -80,6 +80,7 @@ var settings := {
 	"sway_amount": 0.3,
 	"sway_speed": 1.0,
 	"sway_randomness": 0.75,
+	"color_variance": 0.35,
 	"sun_elev": 25.0,
 	"ripe": 0.05,
 	"wind_dir": 30.0,
@@ -520,6 +521,7 @@ func apply_settings() -> void:
 	# Forward+ 使用 FSR 1.0 将低分辨率 3D 画面重建到窗口分辨率；Compatibility 回退到双线性缩放。
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if forward_plus else Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = settings.render_scale
+	RenderingServer.global_shader_parameter_set("g_color_variance", float(settings.color_variance))
 	sun.shadow_enabled = settings.shadow
 	wheat.set_shadows(settings.shadow, false)
 	env.ssao_enabled = settings.ssao and forward_plus
