@@ -5,6 +5,10 @@ render_mode cull_disabled, world_vertex_coords;
 #include "res://shaders/wind.gdshaderinc"
 
 uniform float bend_gain = 0.8;
+// 每株麦子的自主摆动参数，由设置面板通过全局 Shader 参数实时控制
+global uniform float g_sway_amount;
+global uniform float g_sway_speed;
+global uniform float g_sway_randomness;
 uniform sampler2D detail_tex : filter_linear_mipmap, repeat_enable;
 // 青麦与成熟两套配色，由全局 g_ripe 在两者之间过渡
 uniform vec3 col_ear_ripe : source_color = vec3(0.86, 0.70, 0.36);
@@ -54,10 +58,20 @@ void vertex() {
 	// 静态的个体倒伏
 	float la = fract(rnd * 91.7) * 6.2832;
 	vec2 ld = vec2(cos(la), sin(la)) * (0.02 + 0.10 * fract(rnd * 13.7));
-	// 摇曳
-	float osc = sin(t * (5.5 + rnd * 3.5) + rnd * 37.0 + INSTANCE_CUSTOM.x * 19.0) * 0.65
+	// 每株麦子独立的自主摆动：实例/麦秆随机种子决定相位、频率、振幅和方向
+	float seed = fract(rnd * 91.7 + INSTANCE_CUSTOM.x * 17.31 + INSTANCE_CUSTOM.y * 53.17);
+	float phase = seed * 6.2831853;
+	float speed_jitter = mix(1.0 - 0.55 * g_sway_randomness, 1.0 + 0.55 * g_sway_randomness, fract(seed * 17.13));
+	float amp_jitter = mix(1.0 - 0.45 * g_sway_randomness, 1.0 + 0.45 * g_sway_randomness, fract(seed * 31.7));
+	float sway_speed = g_sway_speed * speed_jitter;
+	float sway = sin(t * sway_speed + phase) * 0.72 + sin(t * sway_speed * 1.63 + phase * 1.37) * 0.28;
+	float sway_angle = sway * g_sway_amount * amp_jitter;
+	float sway_dir_angle = (fract(seed * 13.7) - 0.5) * g_sway_randomness * 1.2;
+	vec2 sway_dir = vec2(wd.x * cos(sway_dir_angle) - wd.y * sin(sway_dir_angle), wd.x * sin(sway_dir_angle) + wd.y * cos(sway_dir_angle));
+	// 阵风摆动仍由原有风场驱动；自主摆动独立叠加，不依赖阵风强度
+	float gust_osc = sin(t * (5.5 + rnd * 3.5) + rnd * 37.0 + INSTANCE_CUSTOM.x * 19.0) * 0.65
 			+ sin(t * (10.0 + INSTANCE_CUSTOM.y * 6.0) + rnd * 11.0) * 0.35;
-	vec2 bv = bd * (0.04 + g * 0.95 * bend_gain * (0.8 + 0.4 * rnd) + osc * (0.015 + 0.10 * g)) + ld;
+	vec2 bv = bd * (0.04 + g * 0.95 * bend_gain * (0.8 + 0.4 * rnd) + gust_osc * (0.015 + 0.10 * g)) + sway_dir * sway_angle + ld;
 	float theta = min(length(bv), 1.35);
 	bd = bv / max(length(bv), 1e-4);
 

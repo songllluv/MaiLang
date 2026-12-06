@@ -38,6 +38,12 @@ var _gear_slider: HSlider
 var _gear_value: Label
 var _rec_slider: HSlider
 var _rec_value: Label
+var _sway_amount_slider: HSlider
+var _sway_amount_value: Label
+var _sway_speed_slider: HSlider
+var _sway_speed_value: Label
+var _sway_randomness_slider: HSlider
+var _sway_randomness_value: Label
 var _gain_slider: HSlider
 var _gain_value: Label
 var _sun_slider: HSlider
@@ -247,6 +253,21 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	_rec_value = rc.value
 	_rec_slider.tooltip_text = "收窄麦子保持倒伏的时间窗：峰值位置不变，但更晚开始弯、更早完全立起，能及时响应下一波"
 	vb.add_child(rc.row)
+	var sa := _slider_row("自主摆幅", "sway_amount", 0.0, 0.12, 0.005, "rad")
+	_sway_amount_slider = sa.slider
+	_sway_amount_value = sa.value
+	_sway_amount_slider.tooltip_text = "每株麦子不依赖阵风的独立摆动幅度；0 为关闭"
+	vb.add_child(sa.row)
+	var ss := _slider_row("自主摆速", "sway_speed", 0.2, 2.5, 0.05, "gear")
+	_sway_speed_slider = ss.slider
+	_sway_speed_value = ss.value
+	_sway_speed_slider.tooltip_text = "独立摆动的基础速度倍数；每株麦子还会有随机速度偏差"
+	vb.add_child(ss.row)
+	var sv := _slider_row("个体差异", "sway_randomness", 0.0, 1.0, 0.05, "pct")
+	_sway_randomness_slider = sv.slider
+	_sway_randomness_value = sv.value
+	_sway_randomness_slider.tooltip_text = "控制不同麦株之间的速度、幅度和摆动方向差异"
+	vb.add_child(sv.row)
 	var gn := _slider_row("脚下刷刷声（只管响度）", "rustle_gain", 0.0, 1.5, 0.05, "gear")
 	_gain_slider = gn.slider
 	_gain_value = gn.value
@@ -371,6 +392,8 @@ func _fmt_value(fmt: String, val: float) -> String:
 			return "%d%%" % int(round(val * 100.0))
 		"m":
 			return "%d m" % int(round(val))
+		"rad":
+			return "%.3f" % val
 		"gear":
 			return "\u00d7%.2f" % val
 	return "%.2f" % val
@@ -390,6 +413,12 @@ func sync(settings: Dictionary, cam_mode: String) -> void:
 	_gear_value.text = "\u00d7%.2f" % float(settings.get("wind_gear", 1.8))
 	_rec_slider.value = float(settings.get("wind_recover", 2.0))
 	_rec_value.text = "\u00d7%.2f" % float(settings.get("wind_recover", 2.0))
+	_sway_amount_slider.value = float(settings.get("sway_amount", 0.035))
+	_sway_amount_value.text = _fmt_value("rad", float(settings.get("sway_amount", 0.035)))
+	_sway_speed_slider.value = float(settings.get("sway_speed", 1.0))
+	_sway_speed_value.text = _fmt_value("gear", float(settings.get("sway_speed", 1.0)))
+	_sway_randomness_slider.value = float(settings.get("sway_randomness", 0.75))
+	_sway_randomness_value.text = _fmt_value("pct", float(settings.get("sway_randomness", 0.75)))
 	_gain_slider.value = float(settings.get("rustle_gain", 1.0))
 	_gain_value.text = "\u00d7%.2f" % float(settings.get("rustle_gain", 1.0))
 	_sun_slider.value = settings.sun_elev

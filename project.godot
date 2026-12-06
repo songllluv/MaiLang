@@ -49,6 +49,18 @@ g_wind_recover={
 "type": "float",
 "value": 2.0
 }
+g_sway_amount={
+"type": "float",
+"value": 0.035
+}
+g_sway_speed={
+"type": "float",
+"value": 1.0
+}
+g_sway_randomness={
+"type": "float",
+"value": 0.75
+}
 g_sun_dir={
 "type": "vec3",
 "value": Vector3(0.58, 0.42, 0.7)
