@@ -77,7 +77,7 @@ var settings := {
 	"wind": 1.5,
 	"wind_gear": 1.8,
 	"wind_recover": 2.0,
-	"sway_amount": 0.12,
+	"sway_amount": 0.3,
 	"sway_speed": 1.0,
 	"sway_randomness": 0.75,
 	"sun_elev": 25.0,
