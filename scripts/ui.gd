@@ -131,6 +131,7 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	panel = PanelContainer.new()
 	panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	panel.custom_minimum_size = Vector2(372, 0)
+	panel.custom_maximum_size.y = minf(760.0, root.get_viewport_rect().size.y * 0.78)
 	panel.add_theme_stylebox_override("panel", _style(Color(0.05, 0.06, 0.08, 0.80), 14, Color(1.0, 0.85, 0.5, 0.28), 1, 20, 16))
 	row.add_child(panel)
 
