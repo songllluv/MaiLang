@@ -310,7 +310,7 @@ func _build_camera() -> void:
 		rig.set_fade(0.0, true)
 	else:
 		rig.set_fade(1.0, true)
-	if not capture_mode and not opts.has("movie") and not opts.has("cam"):
+	if not capture_mode and not opts.has("cam"):
 		# 恢复上次的镜头位置与朝向（命令行指定 --cam 时以命令行为准）
 		_load_view()
 	else:
@@ -461,6 +461,7 @@ func _build_ui() -> void:
 
 ## 在独立 Godot 进程中使用 Movie Maker 离线渲染，避免录制过程拖慢当前交互场景。
 func _start_video_export(path: String, resolution: String, fps: int, duration: int) -> void:
+	_save_view()
 	if not path.to_lower().ends_with(".ogv"):
 		path += ".ogv"
 	var frames := fps * duration
@@ -489,7 +490,6 @@ func _start_video_export(path: String, resolution: String, fps: int, duration: i
 		"--sway-randomness=" + str(settings.sway_randomness),
 		"--color-variance=" + str(settings.color_variance),
 		"--wind-pause=" + ("1" if settings.wind_pause else "0"),
-		"--cam=" + ("tour" if rig.tour_enabled else rig.mode),
 		"--t=" + str(wind_time),
 	])
 	var pid := OS.create_process(OS.get_executable_path(), args)
