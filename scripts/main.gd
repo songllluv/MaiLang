@@ -77,7 +77,7 @@ var settings := {
 	"wind": 1.5,
 	"wind_gear": 1.8,
 	"wind_recover": 2.0,
-	"sway_amount": 0.035,
+	"sway_amount": 0.12,
 	"sway_speed": 1.0,
 	"sway_randomness": 0.75,
 	"sun_elev": 25.0,
@@ -517,7 +517,8 @@ func apply_settings() -> void:
 	var vp := get_viewport()
 	vp.msaa_3d = Viewport.MSAA_4X if settings.msaa else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if (settings.ssaa and forward_plus) else Viewport.SCREEN_SPACE_AA_DISABLED
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	# Forward+ 使用 FSR 1.0 将低分辨率 3D 画面重建到窗口分辨率；Compatibility 回退到双线性缩放。
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if forward_plus else Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = settings.render_scale
 	sun.shadow_enabled = settings.shadow
 	wheat.set_shadows(settings.shadow, false)
