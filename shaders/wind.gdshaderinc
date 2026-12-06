@@ -71,7 +71,7 @@ float gust_field(vec2 p) {
 
 	float turb = textureLod(wind_tex, (p - wd * (t * GUST_SPEED * 0.9)) / 37.0, 0.0).a;
 	float g = c1 * a1 * 0.95 + c2 * a2 * 0.7 + c3 * a3 * 0.36 + (turb - 0.5) * 0.35 + 0.06;
-	return clamp(smoothstep(0.08, 0.85, g) * g_wind_strength, 0.0, 1.5);
+	float variable_wind = clamp(smoothstep(0.08, 0.85, g) * g_wind_strength, 0.0, 1.5);\n\t// 保留 12% 的基础风，阵风仍在其上自然起伏；总风力为 0 时保持静风。\n\treturn max(variable_wind, 0.12 * g_wind_strength);
 }
 
 // 云影：沿太阳方向把地面点投到云层
