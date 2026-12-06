@@ -469,7 +469,7 @@ func _open_video_export() -> void:
 	_video_dialog.popup_centered()
 
 func _choose_video_output() -> void:
-	var resolution: String = ["1280x720", "1600x900", "1920x1080"][_video_resolution.selected]
+	var resolution: String = ["640x360", "854x480", "1280x720", "1600x900", "1920x1080"][_video_resolution.selected]
 	var fps: int = [24, 30, 60][_video_fps.selected]
 	_video_export_settings = {
 		"resolution": resolution,
