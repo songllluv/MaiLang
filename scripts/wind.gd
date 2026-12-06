@@ -56,4 +56,6 @@ func gust(p: Vector2, t: float, wd: Vector2, strength: float, gear: float = 1.8,
 	var tq := p - wd * (t * 7.0 * 0.9)
 	var turb := _sample(tq.x / 37.0, tq.y / 37.0, 3)
 	var g := c1 * a1 * 0.95 + c2 * a2 * 0.7 + c3 * a3 * 0.36 + (turb - 0.5) * 0.35 + 0.06
-	var variable_wind := clampf(smoothstep(0.08, 0.85, g) * strength, 0.0, 1.5)\n\t# 与 GPU Shader 一致：保留 12% 的基础风，风力归零时不残留风。\n\treturn maxf(variable_wind, 0.12 * strength)
+	var variable_wind := clampf(smoothstep(0.08, 0.85, g) * strength, 0.0, 1.5)
+	# 与 GPU Shader 一致：保留 12% 的基础风，风力归零时不残留风。
+	return maxf(variable_wind, 0.12 * strength)
