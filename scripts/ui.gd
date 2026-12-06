@@ -397,9 +397,9 @@ func _build_video_export_dialog(parent: Control) -> void:
 	_video_resolution = OptionButton.new()
 	_video_resolution.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_video_resolution.add_item("1280 × 720")
+	_video_resolution.add_item("1600 × 900")
 	_video_resolution.add_item("1920 × 1080")
-	_video_resolution.add_item("2560 × 1440")
-	_video_resolution.select(1)
+	_video_resolution.select(2)
 	resolution_row.add_child(_video_resolution)
 
 	var fps_row := HBoxContainer.new()
@@ -452,7 +452,7 @@ func _open_video_export() -> void:
 	_video_dialog.popup_centered()
 
 func _choose_video_output() -> void:
-	var resolution := ["1280x720", "1920x1080", "2560x1440"][_video_resolution.selected]
+	var resolution := ["1280x720", "1600x900", "1920x1080"][_video_resolution.selected]
 	var fps := [24, 30, 60][_video_fps.selected]
 	_video_export_settings = {
 		"resolution": resolution,
