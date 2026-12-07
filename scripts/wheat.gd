@@ -172,7 +172,7 @@ func _gen_cell(c: Vector2i) -> void:
 	var n1 := _fill(x0, z0, 0.48 / sqrt(density), 1.12, lod1_mesh, mat1, r0, r1, box, 1)
 	if n1 != null:
 		_lod1_nodes.append(n1)
-	var n2 := _fill(x0, z0, 0.62 / sqrt(density), 1.12, lod2_mesh, mat1, r1, r2, box, 2)
+	var n2 := _fill(x0, z0, 0.48 / sqrt(density), 1.12, lod2_mesh, mat1, r1, r2, box, 2)
 	if n2 != null:
 		_lod2_nodes.append(n2)
 
