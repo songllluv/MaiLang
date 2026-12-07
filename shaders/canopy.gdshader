@@ -29,7 +29,7 @@ varying float v_sh;
 void vertex() {
 	float dist = length(VERTEX - CAMERA_POSITION_WORLD);
 	float f = smoothstep(fade_start, fade_end, dist) * COLOR.r;
-	float g = gust_field(VERTEX.xz);
+	float g = gust_cached(VERTEX.xz);
 	VERTEX.y += shell_height * f * (1.0 - 0.18 * g);
 	VERTEX.xz += g_wind_dir * (0.24 * g * f);
 	// 压弯后的冠层上表面朝向上风方向
