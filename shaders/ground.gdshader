@@ -70,7 +70,7 @@ void fragment() {
 	col = mix(col, soil, v_mask.r);
 	col = mix(col, path, v_mask.g);
 	if (debug_gust > 0.5) {
-		col = vec3(gust_field(p));
+		col = vec3(gust_cached(p));
 	}
 	ALBEDO = albedo_out(col);
 	ROUGHNESS = 0.95;
