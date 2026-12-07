@@ -327,6 +327,14 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	_range_value = dr.value
 	_range_slider.tooltip_text = "实体麦的可见距离：超出该范围的麦田改由冠层色块表现"
 	wheat_page.add_child(dr.row)
+	var billboard_check := CheckBox.new()
+	billboard_check.text = "远景麦株简化（交叉双面片）"
+	billboard_check.focus_mode = Control.FOCUS_NONE
+	billboard_check.toggled.connect(func(on: bool) -> void:
+		if not _syncing:
+			setting_changed.emit("billboard_lod", on))
+	wheat_page.add_child(billboard_check)
+	_checks["billboard_lod"] = billboard_check
 
 	# 风与光
 	wind_page.add_child(_section("风场参数"))
