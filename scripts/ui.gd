@@ -130,7 +130,7 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 
 	panel = PanelContainer.new()
 	panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	panel.custom_minimum_size = Vector2(372, 0)
+	panel.custom_minimum_size = Vector2(540, 0)
 	panel.custom_maximum_size.y = minf(760.0, root.get_viewport_rect().size.y * 0.78)
 	panel.add_theme_stylebox_override("panel", _style(Color(0.05, 0.06, 0.08, 0.80), 14, Color(1.0, 0.85, 0.5, 0.28), 1, 20, 16))
 	row.add_child(panel)
@@ -187,11 +187,23 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	export_btn.pressed.connect(_open_video_export)
 	vb.add_child(export_btn)
 
+	# 分类设置：各页只承载一组相关选项，避免所有参数挤在同一条长列表中。
+	var tabs := TabContainer.new()
+	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tabs.custom_minimum_size.y = 560
+	tabs.add_theme_constant_override("side_margin", 8)
+	vb.add_child(tabs)
+	var graphics_page := _make_page(tabs, "画质")
+	var wheat_page := _make_page(tabs, "麦田")
+	var wind_page := _make_page(tabs, "风场")
+	var environment_page := _make_page(tabs, "环境")
+	var camera_page := _make_page(tabs, "镜头")
+
 	# 画质预设
-	vb.add_child(_section("画质预设"))
+	graphics_page.add_child(_section("画质预设"))
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 6)
-	vb.add_child(hb)
+	graphics_page.add_child(hb)
 	var pg := ButtonGroup.new()
 	for i in preset_names.size():
 		var b := Button.new()
@@ -208,12 +220,12 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 		_preset_buttons.append(b)
 
 	# 特效开关
-	vb.add_child(_section("特效"))
+	graphics_page.add_child(_section("特效"))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 2)
-	vb.add_child(grid)
+	graphics_page.add_child(grid)
 	for item in CHECKS:
 		var key: String = item[0]
 		var cb := CheckBox.new()
@@ -234,17 +246,17 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	_scale_slider = rr.slider
 	_scale_value = rr.value
 	_scale_slider.tooltip_text = "Forward+ 使用 FSR 1.0；数值越低，内部渲染分辨率越低，GPU 负担通常越小"
-	vb.add_child(rr.row)
+	graphics_page.add_child(rr.row)
 
 	# 实体麦可见距离
 	var dr := _slider_row("麦丛距离", "wheat_range", 8.0, 120.0, 1.0, "m")
 	_range_slider = dr.slider
 	_range_value = dr.value
 	_range_slider.tooltip_text = "实体麦的可见距离：超出该范围的麦田改由冠层色块表现"
-	vb.add_child(dr.row)
+	wheat_page.add_child(dr.row)
 
 	# 风与光
-	vb.add_child(_section("风 · 光 · 麦色"))
+	wind_page.add_child(_section("风场参数"))
 	var wd := HBoxContainer.new()
 	wd.add_theme_constant_override("separation", 10)
 	_dial = Dial.new()
@@ -265,69 +277,69 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	dh.add_theme_color_override("font_color", Color(0.62, 0.62, 0.60))
 	dcol.add_child(dh)
 	wd.add_child(dcol)
-	vb.add_child(wd)
+	wind_page.add_child(wd)
 	var wr := _slider_row("风力", "wind", 0.0, 1.5, 0.01)
 	_wind_slider = wr.slider
 	_wind_value = wr.value
-	vb.add_child(wr.row)
+	wind_page.add_child(wr.row)
 	var gg := _slider_row("麦浪密度", "wind_gear", 0.6, 3.0, 0.05, "gear")
 	_gear_slider = gg.slider
 	_gear_value = gg.value
 	_gear_slider.tooltip_text = "把整段节奏按倍数压缩：浪更密，倒下与弹起同时变快；1.0 为原始节奏"
-	vb.add_child(gg.row)
+	wind_page.add_child(gg.row)
 	var rc := _slider_row("麦秆回弹", "wind_recover", 0.5, 3.0, 0.05, "gear")
 	_rec_slider = rc.slider
 	_rec_value = rc.value
 	_rec_slider.tooltip_text = "收窄麦子保持倒伏的时间窗：峰值位置不变，但更晚开始弯、更早完全立起，能及时响应下一波"
-	vb.add_child(rc.row)
+	wind_page.add_child(rc.row)
 	var sa := _slider_row("自主摆幅", "sway_amount", 0.0, 1.0, 0.01, "rad")
 	_sway_amount_slider = sa.slider
 	_sway_amount_value = sa.value
 	_sway_amount_slider.tooltip_text = "每株麦子不依赖阵风的独立摆动幅度；0 为关闭，1 rad 为约 57°"
-	vb.add_child(sa.row)
+	wind_page.add_child(sa.row)
 	var ss := _slider_row("自主摆速", "sway_speed", 0.2, 2.5, 0.05, "gear")
 	_sway_speed_slider = ss.slider
 	_sway_speed_value = ss.value
 	_sway_speed_slider.tooltip_text = "独立摆动的基础速度倍数；每株麦子还会有随机速度偏差"
-	vb.add_child(ss.row)
+	wind_page.add_child(ss.row)
 	var sv := _slider_row("个体差异", "sway_randomness", 0.0, 1.0, 0.05, "pct")
 	_sway_randomness_slider = sv.slider
 	_sway_randomness_value = sv.value
 	_sway_randomness_slider.tooltip_text = "控制不同麦株之间的速度、幅度和摆动方向差异"
-	vb.add_child(sv.row)
+	wind_page.add_child(sv.row)
 	var cv := _slider_row("颜色方差", "color_variance", 0.0, 1.0, 0.01, "pct")
 	_color_variance_slider = cv.slider
 	_color_variance_value = cv.value
 	_color_variance_slider.tooltip_text = "控制不同麦株的色调差异；0 为统一麦色，数值越高深浅与青黄差异越明显"
-	vb.add_child(cv.row)
+	wheat_page.add_child(cv.row)
 	var gn := _slider_row("脚下刷刷声（只管响度）", "rustle_gain", 0.0, 1.5, 0.05, "gear")
 	_gain_slider = gn.slider
 	_gain_value = gn.value
 	_gain_slider.tooltip_text = "整体响度，按分贝比例缩放：0 为完全关闭近场触发并把循环沙沙压到几乎听不见，1 为基准，1.5 约 +20 dB。触发看 15 m 内最活跃的一点（浪先到远处就先起声），响度按距离加权，由远及近变响"
-	vb.add_child(gn.row)
+	environment_page.add_child(gn.row)
 	var sr := _slider_row("太阳高度", "sun_elev", 8.0, 50.0, 0.5, "deg")
 	_sun_slider = sr.slider
 	_sun_value = sr.value
-	vb.add_child(sr.row)
+	environment_page.add_child(sr.row)
 	var pr := _slider_row("麦色", "ripe", 0.0, 1.0, 0.01, "pct")
 	_ripe_slider = pr.slider
 	_ripe_value = pr.value
-	vb.add_child(pr.row)
+	wheat_page.add_child(pr.row)
 	_pause_check = CheckBox.new()
 	_pause_check.text = "暂停风（空格）"
 	_pause_check.focus_mode = Control.FOCUS_NONE
 	_pause_check.toggled.connect(func(on: bool) -> void:
 		if not _syncing:
 			setting_changed.emit("wind_pause", on))
-	vb.add_child(_pause_check)
+	wind_page.add_child(_pause_check)
 
 	# 镜头
-	vb.add_child(_section("镜头"))
+	camera_page.add_child(_section("镜头"))
 	var cg := GridContainer.new()
 	cg.columns = 3
 	cg.add_theme_constant_override("h_separation", 6)
 	cg.add_theme_constant_override("v_separation", 6)
-	vb.add_child(cg)
+	camera_page.add_child(cg)
 	var cg_group := ButtonGroup.new()
 	for item in [["walk", "山脊漫步"], ["follow", "跟随"], ["low", "麦田低机位"], ["wide", "全景"], ["free", "自由视角"], ["tour", "自动巡演"]]:
 		var b := Button.new()
@@ -348,13 +360,13 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	_cruise_check.toggled.connect(func(on: bool) -> void:
 		if not _syncing:
 			setting_changed.emit("cam_cruise", on))
-	vb.add_child(_cruise_check)
+	camera_page.add_child(_cruise_check)
 
 	var foot := Label.new()
 	foot.text = "H 隐藏界面 · 1–5 切换镜头 · F 全屏 · G 切换青麦 / 金黄\nEsc 仅释放鼠标，退出请用右上角「退出」按钮\n巡航关闭：点击画面锁定鼠标转向 · WASD / 方向键移动 · E / Q 升降"
 	foot.add_theme_font_size_override("font_size", 13)
 	foot.add_theme_color_override("font_color", Color(0.62, 0.62, 0.60))
-	vb.add_child(foot)
+	camera_page.add_child(foot)
 
 	# 视频导出由独立 Godot Movie Maker 进程完成。
 	_build_video_export_dialog(root)
@@ -386,6 +398,15 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	root.add_child(toast)
 
 	sync(settings, "")
+
+
+func _make_page(tabs: TabContainer, title: String) -> VBoxContainer:
+	var page := VBoxContainer.new()
+	page.name = title
+	page.add_theme_constant_override("separation", 12)
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tabs.add_child(page)
+	return page
 
 
 func _build_video_export_dialog(parent: Control) -> void:
