@@ -40,6 +40,8 @@ var _gear_slider: HSlider
 var _gear_value: Label
 var _rec_slider: HSlider
 var _rec_value: Label
+var _wind_cache_fps_slider: HSlider
+var _wind_cache_fps_value: Label
 var _sway_amount_slider: HSlider
 var _sway_amount_value: Label
 var _sway_speed_slider: HSlider
@@ -363,6 +365,11 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	_rec_value = rc.value
 	_rec_slider.tooltip_text = "收窄麦子保持倒伏的时间窗：峰值位置不变，但更晚开始弯、更早完全立起，能及时响应下一波"
 	wind_page.add_child(rc.row)
+	var wf := _slider_row("风场更新频率", "wind_cache_fps", 8.0, 30.0, 2.0, "fps")
+	_wind_cache_fps_slider = wf.slider
+	_wind_cache_fps_value = wf.value
+	_wind_cache_fps_slider.tooltip_text = "风场缓存的模拟更新频率；两次模拟之间对缓存结果做时间插值。较低频率可减少重复顶点计算，但过低可能损失细节"
+	wind_page.add_child(wf.row)
 	var sa := _slider_row("自主摆幅", "sway_amount", 0.0, 1.0, 0.01, "rad")
 	_sway_amount_slider = sa.slider
 	_sway_amount_value = sa.value
@@ -622,6 +629,8 @@ func _fmt_value(fmt: String, val: float) -> String:
 			return "%.3f" % val
 		"int":
 			return "%d" % int(round(val))
+		"fps":
+			return "%d FPS" % int(round(val))
 		"gear":
 			return "\u00d7%.2f" % val
 	return "%.2f" % val
@@ -641,6 +650,8 @@ func sync(settings: Dictionary, cam_mode: String) -> void:
 	_gear_value.text = "\u00d7%.2f" % float(settings.get("wind_gear", 1.8))
 	_rec_slider.value = float(settings.get("wind_recover", 2.0))
 	_rec_value.text = "\u00d7%.2f" % float(settings.get("wind_recover", 2.0))
+	_wind_cache_fps_slider.value = float(settings.get("wind_cache_fps", 16))
+	_wind_cache_fps_value.text = "%d FPS" % int(settings.get("wind_cache_fps", 16))
 	_sway_amount_slider.value = float(settings.get("sway_amount", 0.3))
 	_sway_amount_value.text = _fmt_value("rad", float(settings.get("sway_amount", 0.3)))
 	_sway_speed_slider.value = float(settings.get("sway_speed", 1.0))
