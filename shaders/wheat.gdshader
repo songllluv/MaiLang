@@ -48,7 +48,7 @@ void vertex() {
 	float sc = length(MODEL_MATRIX[1].xyz);
 	float L = hs * sc;
 	float t = g_wind_time;
-	float g = gust_field(origin.xz);
+	float g = gust_cached(origin.xz);
 
 	// 每株麦子对风向的个体差异
 	float ja = (rnd - 0.5) * 1.0 + (INSTANCE_CUSTOM.x - 0.5) * 0.5;
