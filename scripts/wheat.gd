@@ -10,14 +10,16 @@ const EAR_START := 0.885
 var terrain: Terrain
 var lod0_mesh: ArrayMesh
 var lod1_mesh: ArrayMesh
+var lod2_mesh: ArrayMesh
 var lod1_clump_mesh: ArrayMesh
-var lod1_billboard_mesh: ArrayMesh
+var lod2_billboard_mesh: ArrayMesh
 var billboard_lod := true
 var mat0: ShaderMaterial
 var mat1: ShaderMaterial
 var shell_mat: ShaderMaterial
-var r0 := 14.0            # LOD0 可见距离
-var r1 := 36.0            # LOD1 可见距离
+var r0 := 10.0            # LOD0 精细麦可见距离
+var r1 := 20.0            # LOD1 简化麦可见距离
+var r2 := 100.0           # LOD2 远景面片可见距离
 var fade := 3.0           # LOD 交叉淡化距离
 var density := 1.0        # 密度系数
 var budget_ms := 5.0      # 每帧生成预算
@@ -28,6 +30,7 @@ var _cells: Array[Vector2i] = []
 var _queue: Array[Vector2i] = []
 var _lod0_nodes: Array[MultiMeshInstance3D] = []
 var _lod1_nodes: Array[MultiMeshInstance3D] = []
+var _lod2_nodes: Array[MultiMeshInstance3D] = []
 var _focus := Vector3.ZERO
 var _sorted_for := Vector3(1e9, 0.0, 0.0)
 
@@ -38,8 +41,9 @@ func setup(t: Terrain, tex: Dictionary) -> void:
 	terrain = t
 	lod0_mesh = build_clump_mesh(1001, 14, 1.0, 3, 3, 0.24, true, 3)
 	lod1_clump_mesh = build_clump_mesh(2002, 6, 1.8, 2, 2, 0.25, false, 2)
-	lod1_billboard_mesh = build_billboard_mesh()
-	lod1_mesh = lod1_billboard_mesh
+	lod2_billboard_mesh = build_billboard_mesh()
+	lod1_mesh = lod1_clump_mesh
+	lod2_mesh = lod2_billboard_mesh
 	mat0 = _make_mat(tex)
 	mat1 = _make_mat(tex)
 	for cx in range(-28, 28):
@@ -96,8 +100,11 @@ func clear_all() -> void:
 		mi.queue_free()
 	for mi in _lod1_nodes:
 		mi.queue_free()
+	for mi in _lod2_nodes:
+		mi.queue_free()
 	_lod0_nodes.clear()
 	_lod1_nodes.clear()
+	_lod2_nodes.clear()
 	_queue = _cells.duplicate()
 	_sorted_for = _focus
 
@@ -115,24 +122,28 @@ func generate_near(radius: float) -> void:
 
 func set_billboard_lod(enabled: bool) -> void:
 	billboard_lod = enabled
-	lod1_mesh = lod1_billboard_mesh if enabled else lod1_clump_mesh
-	for mi in _lod1_nodes:
-		mi.multimesh.mesh = lod1_mesh
+	lod2_mesh = lod2_billboard_mesh if enabled else lod1_clump_mesh
+	for mi in _lod2_nodes:
+		mi.multimesh.mesh = lod2_mesh
 
-func set_ranges(nr0: float, nr1: float) -> void:
+func set_ranges(nr0: float, nr1: float, nr2: float) -> void:
 	r0 = nr0
 	r1 = nr1
+	r2 = nr2
 	for mi in _lod0_nodes:
 		mi.visibility_range_end = r0
 	for mi in _lod1_nodes:
 		mi.visibility_range_begin = r0
 		mi.visibility_range_end = r1
+	for mi in _lod2_nodes:
+		mi.visibility_range_begin = r1
+		mi.visibility_range_end = r2
 	apply_shell_fade()
 
 func apply_shell_fade() -> void:
 	if shell_mat != null:
-		shell_mat.set_shader_parameter("fade_start", r0 * 0.5)
-		shell_mat.set_shader_parameter("fade_end", r0 * 0.92)
+		shell_mat.set_shader_parameter("fade_start", r2 * 0.88)
+		shell_mat.set_shader_parameter("fade_end", r2 * 0.98)
 
 func set_shadows(l0: bool, l1: bool) -> void:
 	lod0_shadows = l0
@@ -141,6 +152,8 @@ func set_shadows(l0: bool, l1: bool) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if l0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for mi in _lod1_nodes:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if l1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for mi in _lod2_nodes:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _gen_cell(c: Vector2i) -> void:
 	var x0 := float(c.x) * CHUNK
@@ -159,6 +172,9 @@ func _gen_cell(c: Vector2i) -> void:
 	var n1 := _fill(x0, z0, 0.48 / sqrt(density), 1.12, lod1_mesh, mat1, r0, r1, box, 1)
 	if n1 != null:
 		_lod1_nodes.append(n1)
+	var n2 := _fill(x0, z0, 0.62 / sqrt(density), 1.12, lod2_mesh, mat1, r1, r2, box, 2)
+	if n2 != null:
+		_lod2_nodes.append(n2)
 
 func _fill(x0: float, z0: float, spacing: float, scale_mul: float, mesh: ArrayMesh, mat: ShaderMaterial, vis_begin: float, vis_end: float, box: AABB, lod: int) -> MultiMeshInstance3D:
 	var n := int(ceil(CHUNK / spacing))
