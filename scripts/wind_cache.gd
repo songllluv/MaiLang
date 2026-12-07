@@ -54,7 +54,10 @@ func invalidate() -> void:
 
 func tick(delta: float, wind_time: float, wind_dir: Vector2, strength: float, gear: float, recover: float, paused: bool, target_fps: int) -> void:
 	_step = 1.0 / float(clampi(target_fps, 8, 30))
-	_elapsed += delta
+	if paused:
+		_elapsed = 0.0
+	else:
+		_elapsed += delta
 
 	if not _initialized:
 		_render_cache(0, wind_time, wind_dir, strength, gear, recover)
