@@ -39,7 +39,7 @@ float gust_cached(vec2 p) {
 	vec2 uv = (p - wind_cache_origin) / wind_cache_size;
 	float a = textureLod(wind_cache_prev, uv, 0.0).r;
 	float b = textureLod(wind_cache_curr, uv, 0.0).r;
-	return mix(a, b, wind_cache_blend);
+	return mix(a, b, wind_cache_blend) * 1.5;
 }
 
 const float GUST_SPEED = 7.0; // 阵风前沿移动速度 m/s
