@@ -546,6 +546,9 @@ func _on_setting_changed(key: String, value: Variant) -> void:
 		apply_settings()
 	if key == "wind_pause":
 		ui.sync(settings, "tour" if rig.tour_enabled else rig.mode)
+	# 所有参数变更后统一回写控件，确保批量恢复默认值时滑块与复选框同步。
+	if ui != null:
+		ui.sync(settings, "tour" if rig.tour_enabled else rig.mode)
 
 ## 应用画质预设。rebuild=true 时按新密度重新生成麦田（由近及远渐进完成）。
 func apply_preset(i: int, rebuild: bool) -> void:
