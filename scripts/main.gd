@@ -74,6 +74,12 @@ var settings := {
 	"audio": true,
 	"auto": false,
 	"render_scale": 1.0,
+	"ssr": false,
+	"ssr_max_steps": 64,
+	"ssr_fade_in": 0.15,
+	"ssr_fade_out": 2.0,
+	"ssr_depth_tolerance": 0.5,
+	"ssr_half_size": true,
 	"wind": 1.5,
 	"wind_gear": 1.8,
 	"wind_recover": 2.0,
@@ -578,6 +584,12 @@ func apply_settings() -> void:
 	sun.shadow_enabled = settings.shadow
 	wheat.set_shadows(settings.shadow, false)
 	env.ssao_enabled = settings.ssao and forward_plus
+	env.ssr_enabled = settings.ssr and forward_plus
+	env.ssr_max_steps = int(settings.ssr_max_steps)
+	env.ssr_fade_in = float(settings.ssr_fade_in)
+	env.ssr_fade_out = float(settings.ssr_fade_out)
+	env.ssr_depth_tolerance = float(settings.ssr_depth_tolerance)
+	RenderingServer.environment_set_ssr_half_size(bool(settings.ssr_half_size))
 	env.glow_enabled = settings.glow
 	env.volumetric_fog_enabled = settings.vfog and forward_plus
 	grass.visible = settings.grass
