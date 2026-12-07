@@ -11,6 +11,7 @@ const Grass = preload("res://scripts/grass.gd")
 const Backdrop = preload("res://scripts/backdrop.gd")
 const Walker = preload("res://scripts/walker.gd")
 const Wind = preload("res://scripts/wind.gd")
+const WindCache = preload("res://scripts/wind_cache.gd")
 const Ui = preload("res://scripts/ui.gd")
 
 ## 画质预设：麦丛密度、阴影与后处理（实体麦可见距离已从预设独立出来，由「麦丛距离」滑块控制）
@@ -32,6 +33,7 @@ const VIEW_PATH := "user://view.cfg"
 var terrain: Terrain
 var tex: Dictionary
 var wind: Wind
+var wind_cache: WindCache
 var rig: CameraRig
 var wheat: WheatField
 var grass: Grass
@@ -83,6 +85,7 @@ var settings := {
 	"wind": 1.5,
 	"wind_gear": 1.8,
 	"wind_recover": 2.0,
+	"wind_cache_fps": 16,
 	"sway_amount": 0.3,
 	"sway_speed": 1.0,
 	"sway_randomness": 0.75,
@@ -147,6 +150,7 @@ func _ready() -> void:
 	_build_wheat()
 	_apply_wheat_range()
 	_build_grass()
+	_setup_wind_cache()
 	_build_backdrop()
 	_build_walker()
 	_build_camera()
@@ -243,6 +247,8 @@ func _setup_globals() -> void:
 		settings.color_variance = clampf(float(opts["color-variance"]), 0.0, 1.0)
 	if opts.has("wind-pause"):
 		settings.wind_pause = opts["wind-pause"] == "1"
+	if opts.has("wind-cache-fps"):
+		settings.wind_cache_fps = clampi(int(opts["wind-cache-fps"]), 8, 30)
 	RenderingServer.global_shader_parameter_set("g_ripe", settings.ripe)
 	RenderingServer.global_shader_parameter_set("g_out_srgb", 0.0 if forward_plus else 1.0)
 	RenderingServer.global_shader_parameter_set("g_cloud", Vector4(0.60, 0.62, 0.0, 0.0))
@@ -288,6 +294,12 @@ func _build_grass() -> void:
 	grass = Grass.new()
 	grass.setup(terrain, tex)
 	add_child(grass)
+
+func _setup_wind_cache() -> void:
+	wind_cache = WindCache.new()
+	add_child(wind_cache)
+	wind_cache.setup(tex.wind)
+	wind_cache.bind_materials([wheat.mat0, wheat.mat1, grass.mat, shell_mat])
 
 func _build_backdrop() -> void:
 	backdrop = Backdrop.new()
@@ -496,6 +508,7 @@ func _start_video_export(path: String, resolution: String, fps: int, duration: i
 		"--sway-randomness=" + str(settings.sway_randomness),
 		"--color-variance=" + str(settings.color_variance),
 		"--wind-pause=" + ("1" if settings.wind_pause else "0"),
+		"--wind-cache-fps=" + str(settings.wind_cache_fps),
 		"--t=" + str(wind_time),
 	])
 	var pid := OS.create_process(OS.get_executable_path(), args)
@@ -610,6 +623,8 @@ func _apply_wind() -> void:
 	RenderingServer.global_shader_parameter_set("g_sway_amount", float(settings.sway_amount))
 	RenderingServer.global_shader_parameter_set("g_sway_speed", float(settings.sway_speed))
 	RenderingServer.global_shader_parameter_set("g_sway_randomness", float(settings.sway_randomness))
+	if wind_cache != null:
+		wind_cache.invalidate()
 
 func _apply_sun() -> void:
 	var el := deg_to_rad(settings.sun_elev)
@@ -659,6 +674,8 @@ func _process(delta: float) -> void:
 		wind_time += delta
 	cloud_time += delta
 	RenderingServer.global_shader_parameter_set("g_wind_time", wind_time)
+	if wind_cache != null:
+		wind_cache.tick(delta, wind_time, wind_dir, float(settings.wind), float(settings.wind_gear), float(settings.wind_recover), bool(settings.wind_pause), int(settings.wind_cache_fps))
 	RenderingServer.global_shader_parameter_set("g_cloud", Vector4(0.60, 0.62 if settings.cloud_shadow else 0.0, cloud_time, 0.0))
 	if rig != null:
 		var p := rig.walker_pos()
