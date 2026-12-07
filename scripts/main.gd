@@ -299,7 +299,7 @@ func _setup_wind_cache() -> void:
 	wind_cache = WindCache.new()
 	add_child(wind_cache)
 	wind_cache.setup(tex.wind)
-	wind_cache.bind_materials([wheat.mat0, wheat.mat1, grass.mat, shell_mat])
+	wind_cache.bind_materials([wheat.mat0, wheat.mat1, grass.mat, shell_mat, ground_mat])
 
 func _build_backdrop() -> void:
 	backdrop = Backdrop.new()
