@@ -54,5 +54,5 @@ float gust_field(vec2 p) {
 void fragment() {
 	vec2 world_pos = cache_origin + UV * cache_world_size;
 	float gust = gust_field(world_pos);
-	COLOR = vec4(gust, 0.0, 0.0, 1.0);
+	COLOR = vec4(gust / 1.5, 0.0, 0.0, 1.0);
 }
