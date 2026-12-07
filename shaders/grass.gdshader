@@ -18,7 +18,7 @@ void vertex() {
 	float h = UV.x;
 	float rnd = UV.y;
 	float t = g_wind_time;
-	float g = gust_field(origin.xz);
+	float g = gust_cached(origin.xz);
 	float osc = sin(t * (7.0 + rnd * 5.0) + rnd * 30.0 + INSTANCE_CUSTOM.x * 20.0);
 	vec2 bend = g_wind_dir * (0.10 + g * 0.9 + osc * (0.05 + 0.16 * g));
 	float amt = h * h;
