@@ -221,8 +221,8 @@ static func build_billboard_mesh() -> ArrayMesh:
 		var angle := float(plane) * PI * 0.5
 		var side := Vector3(cos(angle), 0.0, sin(angle))
 		var base := vertices.size()
-		var half_bottom := 0.22
-		var half_top := 0.075
+		var half_bottom := 0.045
+		var half_top := 0.012
 		for point in 4:
 			var top := point >= 2
 			var sign := -1.0 if (point % 2) == 0 else 1.0
