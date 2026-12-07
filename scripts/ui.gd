@@ -14,6 +14,7 @@ const CHECKS := [
 	["msaa", "多重采样抗锯齿"],
 	["ssaa", "屏幕抗锯齿"],
 	["ssao", "环境光遮蔽"],
+	["ssr", "屏幕空间反射（SSR）"],
 	["glow", "泛光"],
 	["vfog", "体积雾"],
 	["cloud_shadow", "云影"],
@@ -56,6 +57,15 @@ var _sun_value: Label
 var _ripe_value: Label
 var _scale_slider: HSlider
 var _scale_value: Label
+var _ssr_steps_slider: HSlider
+var _ssr_steps_value: Label
+var _ssr_fade_in_slider: HSlider
+var _ssr_fade_in_value: Label
+var _ssr_fade_out_slider: HSlider
+var _ssr_fade_out_value: Label
+var _ssr_depth_slider: HSlider
+var _ssr_depth_value: Label
+var _ssr_half_check: CheckBox
 var _range_slider: HSlider
 var _range_value: Label
 var _pause_check: CheckBox
@@ -240,13 +250,13 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 		cb.text = item[1]
 		cb.focus_mode = Control.FOCUS_NONE
 		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if not forward_plus and (key == "ssao" or key == "vfog" or key == "ssaa" or key == "shadow"):
+		if not forward_plus and (key == "ssao" or key == "ssr" or key == "vfog" or key == "ssaa" or key == "shadow"):
 			cb.disabled = true
 			cb.tooltip_text = "当前渲染器（Compatibility）不支持该特效"
 		cb.toggled.connect(func(on: bool) -> void:
 			if not _syncing:
 				setting_changed.emit(key, on))
-		if key in ["shadow", "msaa", "ssaa", "ssao", "glow", "vfog"]:
+		if key in ["shadow", "msaa", "ssaa", "ssao", "ssr", "glow", "vfog"]:
 			graphics_grid.add_child(cb)
 		else:
 			environment_grid.add_child(cb)
@@ -258,6 +268,54 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	_scale_value = rr.value
 	_scale_slider.tooltip_text = "Forward+ 使用 FSR 1.0；数值越低，内部渲染分辨率越低，GPU 负担通常越小"
 	graphics_page.add_child(rr.row)
+
+	# SSR 专业参数：直接映射 Godot Environment / RenderingServer 的真实参数。
+	graphics_page.add_child(_section("屏幕空间反射 · 高级参数"))
+	var ssr_hint := Label.new()
+	ssr_hint.text = "仅 Forward+ 支持。步进次数越高越精细、开销越大；半分辨率更快，但反射边缘可能更粗糙。"
+	ssr_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ssr_hint.add_theme_font_size_override("font_size", 13)
+	ssr_hint.add_theme_color_override("font_color", Color(0.65, 0.65, 0.62))
+	graphics_page.add_child(ssr_hint)
+	var ssteps := _slider_row("最大步进", "ssr_max_steps", 8.0, 256.0, 8.0, "int")
+	_ssr_steps_slider = ssteps.slider
+	_ssr_steps_value = ssteps.value
+	_ssr_steps_slider.tooltip_text = "屏幕空间反射射线的最大步进次数；数值越高越可能命中远处反射，但 GPU 开销也越大"
+	graphics_page.add_child(ssteps.row)
+	var sfin := _slider_row("淡入距离", "ssr_fade_in", 0.0, 2.0, 0.05, "f2")
+	_ssr_fade_in_slider = sfin.slider
+	_ssr_fade_in_value = sfin.value
+	_ssr_fade_in_slider.tooltip_text = "从反射材质过渡到屏幕空间反射的距离"
+	graphics_page.add_child(sfin.row)
+	var sfout := _slider_row("淡出距离", "ssr_fade_out", 0.0, 8.0, 0.05, "f2")
+	_ssr_fade_out_slider = sfout.slider
+	_ssr_fade_out_value = sfout.value
+	_ssr_fade_out_slider.tooltip_text = "从屏幕空间反射过渡回环境/探针反射的距离"
+	graphics_page.add_child(sfout.row)
+	var sdepth := _slider_row("深度容差", "ssr_depth_tolerance", 0.05, 2.0, 0.05, "f2")
+	_ssr_depth_slider = sdepth.slider
+	_ssr_depth_value = sdepth.value
+	_ssr_depth_slider.tooltip_text = "深度命中容差；过大会引入错误命中，过小可能造成反射断裂"
+	graphics_page.add_child(sdepth.row)
+	_ssr_half_check = CheckBox.new()
+	_ssr_half_check.text = "半分辨率 SSR（更快，细节较低）"
+	_ssr_half_check.focus_mode = Control.FOCUS_NONE
+	_ssr_half_check.toggled.connect(func(on: bool) -> void:
+		if not _syncing:
+			setting_changed.emit("ssr_half_size", on))
+	graphics_page.add_child(_ssr_half_check)
+	var ssr_reset := Button.new()
+	ssr_reset.text = "恢复 SSR 默认参数"
+	ssr_reset.focus_mode = Control.FOCUS_NONE
+	ssr_reset.pressed.connect(func() -> void:
+		if not _syncing:
+			setting_changed.emit("ssr", false)
+			setting_changed.emit("ssr_max_steps", 64)
+			setting_changed.emit("ssr_fade_in", 0.15)
+			setting_changed.emit("ssr_fade_out", 2.0)
+			setting_changed.emit("ssr_depth_tolerance", 0.5)
+			setting_changed.emit("ssr_half_size", true))
+	graphics_page.add_child(ssr_reset)
 
 	# 麦田外观与细节
 	wheat_page.add_child(_section("麦田外观"))
@@ -562,6 +620,8 @@ func _fmt_value(fmt: String, val: float) -> String:
 			return "%d m" % int(round(val))
 		"rad":
 			return "%.3f" % val
+		"int":
+			return "%d" % int(round(val))
 		"gear":
 			return "\u00d7%.2f" % val
 	return "%.2f" % val
@@ -597,6 +657,15 @@ func sync(settings: Dictionary, cam_mode: String) -> void:
 	_ripe_value.text = _fmt_value("pct", float(settings.get("ripe", 0.0)))
 	_scale_slider.value = settings.render_scale
 	_scale_value.text = "%d%%" % int(round(float(settings.render_scale) * 100.0))
+	_ssr_steps_slider.value = float(settings.get("ssr_max_steps", 64))
+	_ssr_steps_value.text = "%d" % int(settings.get("ssr_max_steps", 64))
+	_ssr_fade_in_slider.value = float(settings.get("ssr_fade_in", 0.15))
+	_ssr_fade_in_value.text = "%.2f" % float(settings.get("ssr_fade_in", 0.15))
+	_ssr_fade_out_slider.value = float(settings.get("ssr_fade_out", 2.0))
+	_ssr_fade_out_value.text = "%.2f" % float(settings.get("ssr_fade_out", 2.0))
+	_ssr_depth_slider.value = float(settings.get("ssr_depth_tolerance", 0.5))
+	_ssr_depth_value.text = "%.2f" % float(settings.get("ssr_depth_tolerance", 0.5))
+	_ssr_half_check.button_pressed = bool(settings.get("ssr_half_size", true))
 	var wr := clampf(float(settings.get("wheat_range", 36.0)), 8.0, 120.0)
 	_range_slider.value = wr
 	_range_value.text = "%d m" % int(round(wr))
