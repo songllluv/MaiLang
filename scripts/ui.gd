@@ -219,13 +219,21 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 		hb.add_child(b)
 		_preset_buttons.append(b)
 
-	# 特效开关
-	graphics_page.add_child(_section("特效"))
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 2)
-	graphics_page.add_child(grid)
+	# 图形特效
+	graphics_page.add_child(_section("渲染特效"))
+	var graphics_grid := GridContainer.new()
+	graphics_grid.columns = 2
+	graphics_grid.add_theme_constant_override("h_separation", 10)
+	graphics_grid.add_theme_constant_override("v_separation", 2)
+	graphics_page.add_child(graphics_grid)
+
+	# 场景与环境开关
+	environment_page.add_child(_section("场景与环境"))
+	var environment_grid := GridContainer.new()
+	environment_grid.columns = 2
+	environment_grid.add_theme_constant_override("h_separation", 10)
+	environment_grid.add_theme_constant_override("v_separation", 2)
+	environment_page.add_child(environment_grid)
 	for item in CHECKS:
 		var key: String = item[0]
 		var cb := CheckBox.new()
@@ -238,7 +246,10 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 		cb.toggled.connect(func(on: bool) -> void:
 			if not _syncing:
 				setting_changed.emit(key, on))
-		grid.add_child(cb)
+		if key in ["shadow", "msaa", "ssaa", "ssao", "glow", "vfog"]:
+			graphics_grid.add_child(cb)
+		else:
+			environment_grid.add_child(cb)
 		_checks[key] = cb
 
 	# 渲染分辨率
@@ -248,6 +259,8 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	_scale_slider.tooltip_text = "Forward+ 使用 FSR 1.0；数值越低，内部渲染分辨率越低，GPU 负担通常越小"
 	graphics_page.add_child(rr.row)
 
+	# 麦田外观与细节
+	wheat_page.add_child(_section("麦田外观"))
 	# 实体麦可见距离
 	var dr := _slider_row("麦丛距离", "wheat_range", 8.0, 120.0, 1.0, "m")
 	_range_slider = dr.slider
