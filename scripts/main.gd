@@ -97,6 +97,7 @@ var settings := {
 	"rustle_gain": 0.85,
 	"cam_cruise": false,
 	"wheat_range": 120.0,
+	"billboard_lod": true,
 }
 
 var opts := {}
@@ -356,7 +357,7 @@ func _apply_wheat_range() -> void:
 	var r1 := clampf(float(settings.wheat_range), 8.0, 120.0)
 	settings.wheat_range = r1
 	if wheat != null:
-		wheat.set_ranges(r1 * LOD0_RATIO, r1)
+		wheat.set_ranges(minf(10.0, r1 * LOD0_RATIO), r1)
 
 ## 退出时保存镜头位置与朝向（录制与截图模式不写盘，避免污染）
 func _save_view() -> void:
@@ -599,6 +600,7 @@ func apply_settings() -> void:
 	RenderingServer.global_shader_parameter_set("g_color_variance", float(settings.color_variance))
 	sun.shadow_enabled = settings.shadow
 	wheat.set_shadows(settings.shadow, false)
+	wheat.set_billboard_lod(bool(settings.billboard_lod))
 	env.ssao_enabled = settings.ssao and forward_plus
 	env.ssr_enabled = settings.ssr and forward_plus
 	env.ssr_max_steps = int(settings.ssr_max_steps)
