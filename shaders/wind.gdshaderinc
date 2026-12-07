@@ -28,6 +28,20 @@ vec3 albedo_out(vec3 c) {
 
 uniform sampler2D wind_tex : filter_linear_mipmap, repeat_enable;
 
+// 双缓冲风场缓存：低频更新，高频时间插值。
+uniform sampler2D wind_cache_prev : filter_linear, repeat_disable;
+uniform sampler2D wind_cache_curr : filter_linear, repeat_disable;
+uniform vec2 wind_cache_origin = vec2(-360.0);
+uniform float wind_cache_size = 720.0;
+uniform float wind_cache_blend = 1.0;
+
+float gust_cached(vec2 p) {
+	vec2 uv = (p - wind_cache_origin) / wind_cache_size;
+	float a = textureLod(wind_cache_prev, uv, 0.0).r;
+	float b = textureLod(wind_cache_curr, uv, 0.0).r;
+	return mix(a, b, wind_cache_blend);
+}
+
 const float GUST_SPEED = 7.0; // 阵风前沿移动速度 m/s
 
 // 一组滚动波列：前沿陡、后坡缓的周期性阵风。
