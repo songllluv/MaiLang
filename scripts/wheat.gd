@@ -11,6 +11,7 @@ var terrain: Terrain
 var lod0_mesh: ArrayMesh
 var lod1_mesh: ArrayMesh
 var lod1_clump_mesh: ArrayMesh
+var lod1_billboard_mesh: ArrayMesh
 var billboard_lod := true
 var mat0: ShaderMaterial
 var mat1: ShaderMaterial
@@ -37,7 +38,8 @@ func setup(t: Terrain, tex: Dictionary) -> void:
 	terrain = t
 	lod0_mesh = build_clump_mesh(1001, 14, 1.0, 3, 3, 0.24, true, 3)
 	lod1_clump_mesh = build_clump_mesh(2002, 6, 1.8, 2, 2, 0.25, false, 2)
-	lod1_mesh = build_billboard_mesh()
+	lod1_billboard_mesh = build_billboard_mesh()
+	lod1_mesh = lod1_billboard_mesh
 	mat0 = _make_mat(tex)
 	mat1 = _make_mat(tex)
 	for cx in range(-28, 28):
@@ -113,7 +115,7 @@ func generate_near(radius: float) -> void:
 
 func set_billboard_lod(enabled: bool) -> void:
 	billboard_lod = enabled
-	lod1_mesh = build_billboard_mesh() if enabled else lod1_clump_mesh
+	lod1_mesh = lod1_billboard_mesh if enabled else lod1_clump_mesh
 	for mi in _lod1_nodes:
 		mi.multimesh.mesh = lod1_mesh
 
