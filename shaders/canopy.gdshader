@@ -10,6 +10,7 @@ uniform float shell_height = 0.78;
 uniform float fade_start = 8.0;
 uniform float fade_end = 15.0;
 uniform float debug_gust = 0.0;
+uniform int wheat_debug_mode = 0; // 0 正常；1 保留风动；2 跳过风动
 // 青麦与成熟两套配色，由全局 g_ripe 在两者之间过渡
 uniform vec3 col_ear_ripe : source_color = vec3(0.86, 0.70, 0.36);
 uniform vec3 col_ear_green : source_color = vec3(0.34, 0.62, 0.30);
@@ -29,6 +30,16 @@ varying float v_sh;
 void vertex() {
 	float dist = length(VERTEX - CAMERA_POSITION_WORLD);
 	float f = smoothstep(fade_start, fade_end, dist) * COLOR.r;
+	if (wheat_debug_mode == 2) {
+		// 保留冠层壳的抬升与淡入轮廓，只跳过风场采样和顶点风动。
+		VERTEX.y += shell_height * f;
+		v_tn = NORMAL;
+		v_wpos = VERTEX;
+		v_info = vec4(0.0, f, 0.0, 0.0);
+		v_cs = 1.0;
+		v_sh = 1.0;
+		return;
+	}
 	float g = gust_cached(VERTEX.xz);
 	VERTEX.y += shell_height * f * (1.0 - 0.18 * g);
 	VERTEX.xz += g_wind_dir * (0.24 * g * f);
@@ -43,6 +54,17 @@ void fragment() {
 	float f = v_info.y;
 	if (f < 0.04) {
 		discard;
+	}
+	if (wheat_debug_mode > 0) {
+		// 跳过冠层纹理、细节纹理、遮挡估算和云影采样。
+		ALBEDO = vec3(0.72, 0.76, 0.68);
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.0;
+		NORMAL = normalize((VIEW_MATRIX * vec4(vec3(0.0, 1.0, 0.0), 0.0)).xyz);
+		AO = 1.0;
+		v_cs = 1.0;
+		v_sh = 1.0;
+		return;
 	}
 	vec2 p = v_wpos.xz;
 	float g = clamp(v_info.x, 0.0, 1.2);
@@ -88,6 +110,11 @@ void fragment() {
 }
 
 void light() {
+	if (wheat_debug_mode > 0) {
+		DIFFUSE_LIGHT = ALBEDO * LIGHT_COLOR * ATTENUATION;
+		SPECULAR_LIGHT = vec3(0.0);
+		return;
+	}
 	float ndl = dot(NORMAL, LIGHT);
 	float diff = clamp(ndl * 0.8 + 0.2, 0.0, 1.0);
 	vec3 lc = LIGHT_COLOR / PI * ATTENUATION * v_cs * v_sh;
