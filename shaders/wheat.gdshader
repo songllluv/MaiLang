@@ -48,8 +48,7 @@ void vertex() {
 		v_col = COLOR;
 		v_info = vec4(0.0, 0.0, clamp(UV.x, 0.0, 1.0), UV.y);
 		v_cs = 1.0;
-		return;
-	}
+	} else {
 	vec3 origin = MODEL_MATRIX[3].xyz;
 	float h = clamp(UV.x, 0.0, 1.0);
 	float rnd = UV.y;
@@ -115,6 +114,7 @@ void vertex() {
 	v_col = COLOR;
 	// 将麦秆自身随机值与 MultiMesh 实例随机值合并，保证不同麦丛也有独立色差。
 	v_info = vec4(g, theta, h, fract(rnd + INSTANCE_CUSTOM.x));
+	}
 }
 
 void fragment() {
