@@ -602,6 +602,8 @@ func apply_settings() -> void:
 	if wheat != null:
 		wheat.mat0.set_shader_parameter("wheat_debug_mode", int(settings.wheat_debug))
 		wheat.mat1.set_shader_parameter("wheat_debug_mode", int(settings.wheat_debug))
+	if shell_mat != null:
+		shell_mat.set_shader_parameter("wheat_debug_mode", int(settings.wheat_debug))
 	sun.shadow_enabled = settings.shadow
 	wheat.set_shadows(settings.shadow, false)
 	env.ssao_enabled = settings.ssao and forward_plus
