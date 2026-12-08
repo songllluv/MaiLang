@@ -28,6 +28,7 @@ const CHECKS := [
 var root: Control
 var panel: PanelContainer
 var fps_label: Label
+var _wheat_debug_option: OptionButton
 var toast: Label
 var hint: Label
 var _preset_buttons: Array[Button] = []
@@ -238,6 +239,25 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 	graphics_grid.add_theme_constant_override("h_separation", 10)
 	graphics_grid.add_theme_constant_override("v_separation", 2)
 	graphics_page.add_child(graphics_grid)
+
+	# 麦株 Shader 诊断：用于区分顶点变形与片元/光照着色成本。
+	graphics_page.add_child(_section("麦株性能诊断"))
+	_wheat_debug_option = OptionButton.new()
+	_wheat_debug_option.add_item("正常渲染", 0)
+	_wheat_debug_option.add_item("极简着色（保留风动）", 1)
+	_wheat_debug_option.add_item("极简几何（关闭风动）", 2)
+	_wheat_debug_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_wheat_debug_option.tooltip_text = "仅用于性能对比。极简着色保留顶点风动；极简几何跳过麦株顶点变形和云影。"
+	_wheat_debug_option.item_selected.connect(func(index: int) -> void:
+		if not _syncing:
+			setting_changed.emit("wheat_debug", index))
+	graphics_page.add_child(_wheat_debug_option)
+	var wheat_debug_hint := Label.new()
+	wheat_debug_hint.text = "对比三种模式的帧率：正常 → 极简着色，估算片元/光照开销；极简着色 → 极简几何，估算顶点变形开销。"
+	wheat_debug_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	wheat_debug_hint.add_theme_font_size_override("font_size", 13)
+	wheat_debug_hint.add_theme_color_override("font_color", Color(0.65, 0.65, 0.62))
+	graphics_page.add_child(wheat_debug_hint)
 
 	# 场景与环境开关
 	environment_page.add_child(_section("场景与环境"))
@@ -638,6 +658,8 @@ func _fmt_value(fmt: String, val: float) -> String:
 ## 用设置同步控件状态（不触发信号）
 func sync(settings: Dictionary, cam_mode: String) -> void:
 	_syncing = true
+	if _wheat_debug_option != null:
+		_wheat_debug_option.select(clampi(int(settings.get("wheat_debug", 0)), 0, 2))
 	for i in _preset_buttons.size():
 		_preset_buttons[i].button_pressed = (i == int(settings.preset))
 	for key in _checks:
