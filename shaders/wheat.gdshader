@@ -5,6 +5,7 @@ render_mode cull_disabled, world_vertex_coords;
 #include "res://shaders/wind.gdshaderinc"
 
 uniform float bend_gain = 0.8;
+uniform int wheat_debug_mode = 0; // 0 正常；1 保留顶点变形；2 跳过顶点变形
 // 每株麦子的自主摆动参数，由设置面板通过全局 Shader 参数实时控制
 global uniform float g_sway_amount;
 global uniform float g_sway_speed;
@@ -40,6 +41,15 @@ vec3 rot_axis(vec3 v, vec3 k, float a) {
 }
 
 void vertex() {
+	if (wheat_debug_mode == 2) {
+		// 诊断模式：跳过风场采样、麦秆弯曲与云影计算，只保留原始麦株网格。
+		v_wpos = VERTEX;
+		v_wn = NORMAL;
+		v_col = COLOR;
+		v_info = vec4(0.0, 0.0, clamp(UV.x, 0.0, 1.0), UV.y);
+		v_cs = 1.0;
+		return;
+	}
 	vec3 origin = MODEL_MATRIX[3].xyz;
 	float h = clamp(UV.x, 0.0, 1.0);
 	float rnd = UV.y;
@@ -108,6 +118,15 @@ void vertex() {
 }
 
 void fragment() {
+	if (wheat_debug_mode > 0) {
+		// 诊断模式：统一纯色，跳过纹理采样、成熟度/色差、麦穗细节与 AO。
+		ALBEDO = vec3(0.72, 0.76, 0.68);
+		ROUGHNESS = 1.0;
+		SPECULAR = 0.0;
+		NORMAL = vec3(0.0, 1.0, 0.0);
+		AO = 1.0;
+		return;
+	}
 	float part = v_col.r;
 	float along = v_col.g;
 	float awn = v_col.b;
@@ -165,6 +184,11 @@ void fragment() {
 }
 
 void light() {
+	if (wheat_debug_mode > 0) {
+		DIFFUSE_LIGHT = ALBEDO * LIGHT_COLOR * ATTENUATION;
+		SPECULAR_LIGHT = vec3(0.0);
+		return;
+	}
 	float ndl = dot(NORMAL, LIGHT);
 	float wrap = clamp(ndl * 0.7 + 0.3, 0.0, 1.0);
 	float h = v_info.z;
