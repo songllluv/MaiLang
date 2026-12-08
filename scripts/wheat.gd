@@ -15,6 +15,7 @@ var mat1: ShaderMaterial
 var shell_mat: ShaderMaterial
 var r0 := 14.0            # LOD0 可见距离
 var r1 := 36.0            # LOD1 可见距离
+var fade := 3.0           # LOD 交叉淡化距离
 var density := 1.0        # 密度系数
 var budget_ms := 5.0      # 每帧生成预算
 var lod0_shadows := true
@@ -188,6 +189,9 @@ func _fill(x0: float, z0: float, spacing: float, scale_mul: float, mesh: ArrayMe
 	mi.custom_aabb = box
 	mi.visibility_range_begin = vis_begin
 	mi.visibility_range_end = vis_end
+	mi.visibility_range_begin_margin = fade
+	mi.visibility_range_end_margin = fade
+	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	var sh := (lod == 0 and lod0_shadows) or (lod == 1 and lod1_shadows)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if sh else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
