@@ -62,8 +62,7 @@ void fragment() {
 		SPECULAR = 0.0;
 		NORMAL = normalize((VIEW_MATRIX * vec4(vec3(0.0, 1.0, 0.0), 0.0)).xyz);
 		AO = 1.0;
-		return;
-	}
+	} else {
 	vec2 p = v_wpos.xz;
 	float g = clamp(v_info.x, 0.0, 1.2);
 	vec2 uv = (p - g_wind_dir * (0.22 * g)) / 2.2;
@@ -105,14 +104,14 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	AO = mix(0.45, 1.0, smoothstep(0.0, 0.7, hgt));
 	v_cs = cloud_shadow(v_wpos);
+	}
 }
 
 void light() {
 	if (wheat_debug_mode > 0) {
 		DIFFUSE_LIGHT = ALBEDO * LIGHT_COLOR * ATTENUATION;
 		SPECULAR_LIGHT = vec3(0.0);
-		return;
-	}
+	} else {
 	float ndl = dot(NORMAL, LIGHT);
 	float diff = clamp(ndl * 0.8 + 0.2, 0.0, 1.0);
 	vec3 lc = LIGHT_COLOR / PI * ATTENUATION * v_cs * v_sh;
@@ -125,4 +124,5 @@ void light() {
 	vec3 hv = normalize(VIEW + LIGHT);
 	float sp = pow(max(dot(NORMAL, hv), 0.0), 8.0);
 	SPECULAR_LIGHT += vec3(1.0, 0.93, 0.78) * sp * (0.012 + 0.04 * g) * lc;
+	}
 }
