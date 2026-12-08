@@ -28,6 +28,8 @@ varying float v_cs;
 varying float v_sh;
 
 void vertex() {
+	v_cs = 1.0;
+	v_sh = 1.0;
 	float dist = length(VERTEX - CAMERA_POSITION_WORLD);
 	float f = smoothstep(fade_start, fade_end, dist) * COLOR.r;
 	if (wheat_debug_mode == 2) {
@@ -36,8 +38,7 @@ void vertex() {
 		v_tn = NORMAL;
 		v_wpos = VERTEX;
 		v_info = vec4(0.0, f, 0.0, 0.0);
-		return;
-	}
+	} else {
 	float g = gust_cached(VERTEX.xz);
 	VERTEX.y += shell_height * f * (1.0 - 0.18 * g);
 	VERTEX.xz += g_wind_dir * (0.24 * g * f);
@@ -46,6 +47,7 @@ void vertex() {
 	v_tn = NORMAL;
 	v_wpos = VERTEX;
 	v_info = vec4(g, f, 0.0, 0.0);
+	}
 }
 
 void fragment() {
@@ -60,8 +62,6 @@ void fragment() {
 		SPECULAR = 0.0;
 		NORMAL = normalize((VIEW_MATRIX * vec4(vec3(0.0, 1.0, 0.0), 0.0)).xyz);
 		AO = 1.0;
-		v_cs = 1.0;
-		v_sh = 1.0;
 		return;
 	}
 	vec2 p = v_wpos.xz;
