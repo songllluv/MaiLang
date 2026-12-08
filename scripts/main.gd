@@ -97,6 +97,7 @@ var settings := {
 	"rustle_gain": 0.85,
 	"cam_cruise": false,
 	"wheat_range": 120.0,
+	"wheat_debug": 0,
 }
 
 var opts := {}
@@ -597,6 +598,10 @@ func apply_settings() -> void:
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if forward_plus else Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = settings.render_scale
 	RenderingServer.global_shader_parameter_set("g_color_variance", float(settings.color_variance))
+	# 两个 LOD 共用诊断模式，避免不同距离下测试结果不一致。
+	if wheat != null:
+		wheat.mat0.set_shader_parameter("wheat_debug_mode", int(settings.wheat_debug))
+		wheat.mat1.set_shader_parameter("wheat_debug_mode", int(settings.wheat_debug))
 	sun.shadow_enabled = settings.shadow
 	wheat.set_shadows(settings.shadow, false)
 	env.ssao_enabled = settings.ssao and forward_plus
