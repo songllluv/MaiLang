@@ -125,8 +125,7 @@ void fragment() {
 		SPECULAR = 0.0;
 		NORMAL = vec3(0.0, 1.0, 0.0);
 		AO = 1.0;
-		return;
-	}
+	} else {
 	float part = v_col.r;
 	float along = v_col.g;
 	float awn = v_col.b;
@@ -181,14 +180,14 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	// 冠层内部越低越暗
 	AO = mix(0.22, 1.0, smoothstep(0.05, 0.85, h));
+	}
 }
 
 void light() {
 	if (wheat_debug_mode > 0) {
 		DIFFUSE_LIGHT = ALBEDO * LIGHT_COLOR * ATTENUATION;
 		SPECULAR_LIGHT = vec3(0.0);
-		return;
-	}
+	} else {
 	float ndl = dot(NORMAL, LIGHT);
 	float wrap = clamp(ndl * 0.7 + 0.3, 0.0, 1.0);
 	float h = v_info.z;
@@ -202,4 +201,5 @@ void light() {
 	vec3 hv = normalize(VIEW + LIGHT);
 	float sp = pow(max(dot(NORMAL, hv), 0.0), 12.0);
 	SPECULAR_LIGHT += vec3(1.0, 0.95, 0.8) * sp * 0.05 * (0.4 + 0.9 * v_info.x) * lc;
+	}
 }
