@@ -99,6 +99,8 @@ void vertex() {
 
 	NORMAL = rot_axis(NORMAL, k, ph_h);
 	v_wpos = VERTEX;
+	// 云影是低频光照项：移到顶点阶段计算，再插值到片元，减少逐片元纹理采样。
+	v_cs = cloud_shadow(VERTEX);
 	v_wn = NORMAL;
 	v_col = COLOR;
 	// 将麦秆自身随机值与 MultiMesh 实例随机值合并，保证不同麦丛也有独立色差。
@@ -160,7 +162,6 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	// 冠层内部越低越暗
 	AO = mix(0.22, 1.0, smoothstep(0.05, 0.85, h));
-	v_cs = cloud_shadow(v_wpos);
 }
 
 void light() {
