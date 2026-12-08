@@ -253,7 +253,7 @@ func build(settings: Dictionary, preset_names: Array, forward_plus: bool) -> voi
 			setting_changed.emit("wheat_debug", index))
 	graphics_page.add_child(_wheat_debug_option)
 	var wheat_debug_hint := Label.new()
-	wheat_debug_hint.text = "对比三种模式的帧率：正常 → 极简着色，估算片元/光照开销；极简着色 → 极简几何，估算顶点变形开销。"
+	wheat_debug_hint.text = "覆盖近景 LOD0、中景 LOD1 与远景冠层壳。正常 → 极简着色，估算片元/纹理/光照开销；极简着色 → 极简几何，估算风场与顶点变形开销。"
 	wheat_debug_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	wheat_debug_hint.add_theme_font_size_override("font_size", 13)
 	wheat_debug_hint.add_theme_color_override("font_color", Color(0.65, 0.65, 0.62))
