@@ -30,9 +30,6 @@ varying float v_sh;
 void vertex() {
 	float dist = length(VERTEX - CAMERA_POSITION_WORLD);
 	float f = smoothstep(fade_start, fade_end, dist) * COLOR.r;
-	// varying 只能在 vertex 阶段写入；诊断模式下提前给光照项赋默认值。
-	v_cs = 1.0;
-	v_sh = 1.0;
 	if (wheat_debug_mode == 2) {
 		// 保留冠层壳的抬升与淡入轮廓，只跳过风场采样和顶点风动。
 		VERTEX.y += shell_height * f;
@@ -63,6 +60,8 @@ void fragment() {
 		SPECULAR = 0.0;
 		NORMAL = normalize((VIEW_MATRIX * vec4(vec3(0.0, 1.0, 0.0), 0.0)).xyz);
 		AO = 1.0;
+		v_cs = 1.0;
+		v_sh = 1.0;
 		return;
 	}
 	vec2 p = v_wpos.xz;
